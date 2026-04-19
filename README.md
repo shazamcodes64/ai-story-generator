@@ -1,6 +1,6 @@
 # AI Story Generator
 
-A Python CLI application that generates short stories from user-provided topics. It supports two generation modes: a local template-based mode using randomized story elements, and an optional AI-powered mode that leverages the OpenAI ChatGPT API for richer narratives.
+A Python CLI application that generates short stories from user-provided topics. It features an interactive menu with two generation modes: a local template-based mode using randomized story elements, and an AI-powered mode via [OpenRouter](https://openrouter.ai) with customizable tone and story length.
 
 ## What is Generative AI?
 
@@ -29,7 +29,7 @@ This project demonstrates core Generative AI concepts in a hands-on way:
 
 - **Template-based generation** mirrors the fundamental idea behind generative systems: combining learned patterns (templates and element pools) with variable inputs (the user's topic) to produce novel outputs. Each story is unique because elements are randomly selected and assembled, much like how larger AI models sample from probability distributions to create new content.
 
-- **AI mode with ChatGPT** connects directly to a real generative AI model. When enabled, the application sends the user's topic to the OpenAI API, which uses a large language model to generate a contextually rich, original story. This showcases how modern applications integrate generative AI services to enhance their capabilities.
+- **AI mode via OpenRouter** connects to real generative AI models. When enabled, the application sends the user's topic to a large language model through OpenRouter's API, which generates a contextually rich, original story. Users can customize the tone and length of the generated story.
 
 - **Fallback behavior** illustrates a practical pattern in AI-powered applications: when the AI service is unavailable (network errors, timeouts, missing API keys), the system gracefully falls back to template-based generation so the user always receives a result.
 
@@ -46,47 +46,79 @@ Together, the two modes show the spectrum of generative approaches — from rule
 pip install -r requirements.txt
 ```
 
-### Template Mode (default)
+### Interactive Mode
 
-Generate a story using local templates and randomized story elements. No API key required.
-
-```bash
-python main.py "Space Adventure"
-```
-
-Example output:
-
-```
-=== Story: Space Adventure ===
-
-Once upon a time, a brave knight found themselves on a distant planet. The topic of Space Adventure was on everyone's mind. A brave knight discovered a hidden treasure while searching for a glowing amulet. It was a day no one would forget.
-```
-
-### AI Mode
-
-Generate a story using the OpenAI ChatGPT API. Requires an `OPENAI_API_KEY` environment variable.
+Simply run the app and follow the prompts:
 
 ```bash
-export OPENAI_API_KEY="your-api-key-here"
-python main.py "Space Adventure" --mode ai
+python main.py
+```
+
+The interactive menu will guide you through:
+
+```
+=============================================
+   ✨ AI Story Generator ✨
+=============================================
+
+Enter your story topic: a pirate treasure
+
+Select generation mode:
+  [1]: template (offline, no API needed)
+  [2]: ai (uses AI model)
+Please choose one (or "q" to quit): 2
+
+Select the tone:
+  [1]: neutral
+  [2]: funny
+  [3]: dark
+  [4]: scary
+  [5]: romantic
+  [6]: epic
+  [7]: mysterious
+  [8]: sad
+Please choose one (or "q" to quit): 2
+
+Select story length:
+  [1]: short (3-5 sentences)
+  [2]: medium (6-10 sentences)
+  [3]: long (11-20 sentences)
+Please choose one (or "q" to quit): 2
+
+⏳ Generating your story...
+
+=== Story: a pirate treasure ===
+
+<your AI-generated story appears here>
+```
+
+### AI Mode Setup
+
+AI mode uses [OpenRouter](https://openrouter.ai), which provides access to free AI models. To set it up:
+
+1. Create a free account at [openrouter.ai](https://openrouter.ai)
+2. Get your API key from [openrouter.ai/settings/keys](https://openrouter.ai/settings/keys)
+3. Set the environment variable before running:
+
+```bash
+export OPENROUTER_API_KEY="your-key-here"
+python main.py
 ```
 
 If the API call fails for any reason (network error, invalid key, timeout), the generator automatically falls back to template mode so you always get a story.
 
-### CLI Reference
+### Template Mode
 
-```
-usage: main.py [-h] [--mode {template,ai}] topic
+Template mode works offline with no API key needed. It uses randomized story elements (characters, settings, events, objects) combined with predefined narrative templates to generate unique stories.
 
-AI Story Generator
+## Features
 
-positional arguments:
-  topic                 The story topic
-
-options:
-  -h, --help            show this help message and exit
-  --mode {template,ai}  Generation mode (default: template)
-```
+- **Interactive menu** — guided prompts for topic, mode, tone, and length
+- **Two generation modes** — offline templates or AI-powered via OpenRouter
+- **8 tone options** — neutral, funny, dark, scary, romantic, epic, mysterious, sad
+- **3 length options** — short (3-5 sentences), medium (6-10), long (11-20)
+- **Automatic fallback** — AI failures gracefully fall back to template mode
+- **Typo-tolerant** — the AI understands misspelled topics
 
 ## Running Tests
 
@@ -95,3 +127,23 @@ pytest
 ```
 
 This runs both the unit tests and property-based tests (powered by [Hypothesis](https://hypothesis.readthedocs.io/)).
+
+## Project Structure
+
+```
+├── main.py                          # Interactive CLI entry point
+├── story_generator.py               # Core facade: validates topic, delegates generation
+├── template_engine.py               # Template-based story generation
+├── element_pool.py                  # Categorized story elements (characters, settings, etc.)
+├── chatgpt_adapter.py               # OpenRouter AI adapter with fallback
+├── requirements.txt                 # Python dependencies
+├── README.md                        # This file
+├── test_element_pool.py             # Unit tests for ElementPool
+├── test_template_engine.py          # Unit tests for TemplateEngine
+├── test_story_generator.py          # Unit tests for StoryGenerator
+├── test_chatgpt_adapter.py          # Unit tests for ChatGPTAdapter
+├── test_cli.py                      # Unit tests for CLI
+├── test_property_template_engine.py # Property-based tests for TemplateEngine
+├── test_property_story_generator.py # Property-based tests for StoryGenerator
+└── test_property_output_format.py   # Property-based tests for output format
+```
